@@ -71,4 +71,37 @@ class Adult(BaseDataset):
 
     def load(self):
         path = os.path.join(self.data_path,self.tmp_file_names)
-        df = pd.read_csv(path)
+        data = pd.read_csv(path)
+
+        le = LabelEncoder()
+        for col in CAT_NAME:
+            data[col] = le.fit_transform(data[col])
+        
+        data['income'] = le.fit_transform(data['income'])
+        self.y = data['income'].to_numpy()
+        data = data.drop(columns=['income'],axis=1)
+        self.X = data.to_numpy()
+        self.N, self.D = self.X.shape
+
+        self.cardinalities = [
+            (1, 9),
+            (3, 16),
+            (5, 7),
+            (6, 15),
+            (7, 6),
+            (8, 5),
+            (9, 2),
+            (13, 42),
+        ]
+        self.num_features = [
+            0,
+            2,
+            4,
+            10,
+            11,
+            12,
+        ]
+        self.cat_features = [1, 3, 5, 6, 7, 8, 9, 13]
+        self.num_or_cat = {idx: (idx in self.num_features) for idx in range(self.D)}
+
+        self.is_data_loader = True
