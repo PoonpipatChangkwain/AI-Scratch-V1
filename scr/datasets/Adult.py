@@ -2,15 +2,16 @@ from scr.datasets.base import BaseDataset
 import pandas as pd
 import os
 from sklearn.preprocessing import LabelEncoder
-from scr.unitls.model_utils import TASK_TYPE
-CAT_NAME = [
-    'workclass',
-    'education',
-    'marital-status',
-    'occupation',
-    'relationship',
-    'race',
-    'gender'
+from scr.utils.model_utils import TASK_TYPE
+CAT_NAMES = [
+    "workclass",
+    "education",
+    "marital-status",
+    "occupation",
+    "relationship",
+    "race",
+    "gender",
+    "native-country",
 ]
 
 NUM_NAME = [
@@ -70,16 +71,16 @@ class Adult(BaseDataset):
         self.task_type = TASK_TYPE.BINARY_CLASS
 
     def load(self):
-        path = os.path.join(self.data_path,self.tmp_file_names)
+        path = f'scr/datasets/data/{self.tmp_file_names[0]}'
         data = pd.read_csv(path)
 
         le = LabelEncoder()
-        for col in CAT_NAME:
+        for col in CAT_NAMES:
             data[col] = le.fit_transform(data[col])
         
         data['income'] = le.fit_transform(data['income'])
         self.y = data['income'].to_numpy()
-        data = data.drop(columns=['income'],axis=1)
+        data = data.drop('income',axis=1)
         self.X = data.to_numpy()
         self.N, self.D = self.X.shape
 
